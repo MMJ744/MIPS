@@ -44,7 +44,7 @@ If a player can't find the game:
 
 - When your computer asks whether Java can use the network or accept incoming connections, click **Allow**. On Windows, tick **Private networks**.
 - If you clicked Deny earlier:
-  - **Windows:** open *Windows Security → Firewall & network protection → Allow an app through firewall* and allow **OpenJDK Platform binary** (or **Java**) on Private networks.
+  - **Windows:** open *Windows Security → Firewall & network protection → Allow an app through firewall* and allow **Zulu Platform x64 Architecture** (or **Java**) on Private networks.
   - **macOS:** open *System Settings → Network → Firewall → Options* and allow `java` (or MIPS).
 - Check that your Wi-Fi is set to **Private** on Windows, not Public.
 - The game uses TCP/UDP ports 3000 and 3001, plus UDP multicast on port 4445 (group 239.255.255.255).
