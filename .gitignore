@@ -48,3 +48,5 @@ gradle-app.setting
 .gradletasknamecache
 
 *.cfg
+# Local JDK downloaded by Run-Mac.command / Run-Windows.bat
+.jdk/
