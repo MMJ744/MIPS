@@ -10,7 +10,7 @@ Download the file for your computer from the [latest release](https://github.com
   If SmartScreen warns you, click **More info**, then **Run anyway**.
 - **Mac with Apple Silicon (M1 or later):** download `MIPS-Mac-AppleSilicon.zip`. **Older Intel Mac:** download `MIPS-Mac-Intel.zip`.
   Double-click the zip, then drag `MIPS.app` into your Applications folder and double-click it.
-  The first time, macOS says it can't check the app. Click **Done**, open *System Settings → Privacy & Security*, scroll down and click **Open Anyway** next to MIPS, then confirm.
+  The first time, macOS says it can't check the app. Click **Done**, open *System Settings → Privacy & Security*, scroll down and click **Open Anyway** next to MIPS. Click **Open Anyway** again and enter your Mac password. After that it opens normally.
 - **Linux (x64):** download `MIPS-Linux.tar.gz`, extract it, and run `MIPS/MIPS.sh`.
 
 ## Play from the source code (one click)
