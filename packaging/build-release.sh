@@ -63,6 +63,10 @@ XML
 (cd "$WORK/windows" && zip -qr -9 "$DIST/MIPS-Windows.zip" MIPS)
 
 # ---------- macOS ----------
+# Zig cross-compiles the small native launcher (packaging/mac/launcher.c) for each Mac architecture.
+fetch zig.tar.xz "https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz"
+[ -d "$CACHE/zig-linux-x86_64-0.13.0" ] || tar -xJf "$CACHE/zig.tar.xz" -C "$CACHE"
+ZIG="$CACHE/zig-linux-x86_64-0.13.0/zig"
 python3 - "$RES/icon.png" "$WORK/MIPS.icns" <<'PY'
 import sys
 from PIL import Image
@@ -100,7 +104,8 @@ for arch in aarch64:AppleSilicon x64:Intel; do
 </dict>
 </plist>
 PLIST
-  cat > "$APP/MacOS/MIPS" <<'SH'
+  "$ZIG" cc -O2 -target "$( [ "$zarch" = x64 ] && echo x86_64 || echo aarch64 )-macos" -o "$APP/MacOS/MIPS" "$ROOT/packaging/mac/launcher.c"
+  cat > "$APP/MacOS/launch.sh" <<'SH'
 #!/bin/bash
 # The game reads and writes files under ./src/main/resources, so run it from a
 # writable copy in Application Support (the .app itself may be read-only).
@@ -121,7 +126,7 @@ exec "$CONTENTS/Resources/jre/Contents/Home/bin/java" \
   -Xdock:name="M.I.P.S." -Xdock:icon="$CONTENTS/Resources/MIPS.icns" \
   -cp "$CONTENTS/Resources/MIPS.jar:$DATA/src/main/resources/" com.lordsofmidnight.main.Client
 SH
-  chmod +x "$APP/MacOS/MIPS"
+  chmod +x "$APP/MacOS/MIPS" "$APP/MacOS/launch.sh"
   (cd "$M" && zip -qry -9 "$DIST/MIPS-Mac-$label.zip" MIPS.app)
 done
 
