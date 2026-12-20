@@ -79,7 +79,7 @@ public class AudioController {
       menuPlayer =
           new MediaPlayer(
               new Media(getClass().getResource(Sounds.MENULOOP.getPath()).toURI().toString()));
-    } catch (URISyntaxException e) {
+    } catch (URISyntaxException | RuntimeException e) {
       e.printStackTrace();
     }
     return loaded;
