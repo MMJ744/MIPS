@@ -50,3 +50,5 @@ gradle-app.setting
 *.cfg
 # Local JDK downloaded by Run-Mac.command / Run-Windows.bat
 .jdk/
+dist/
+packaging/.cache/

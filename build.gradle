@@ -33,3 +33,13 @@ task(runMain, dependsOn: 'classes', type: JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     jvmArgs = ["-Djava.net.preferIPv4Stack=true"]
 }
+
+task fatJar(type: Jar) {
+    archiveFileName = 'MIPS.jar'
+    manifest { attributes 'Main-Class': 'com.lordsofmidnight.main.Client', 'Class-Path': 'src/main/resources/' }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    from sourceSets.main.output.classesDirs
+    dependsOn configurations.runtimeClasspath
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+}
