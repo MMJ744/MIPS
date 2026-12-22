@@ -67,6 +67,11 @@ XML
 fetch zig.tar.xz "https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz"
 [ -d "$CACHE/zig-linux-x86_64-0.13.0" ] || tar -xJf "$CACHE/zig.tar.xz" -C "$CACHE"
 ZIG="$CACHE/zig-linux-x86_64-0.13.0/zig"
+# rcodesign ad-hoc signs the whole bundle; without it, Safari downloads show "MIPS is damaged".
+RCS_VER=0.29.0
+fetch rcodesign.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/$RCS_VER/apple-codesign-$RCS_VER-x86_64-unknown-linux-musl.tar.gz"
+[ -d "$CACHE/apple-codesign-$RCS_VER-x86_64-unknown-linux-musl" ] || tar -xzf "$CACHE/rcodesign.tgz" -C "$CACHE"
+RCODESIGN="$CACHE/apple-codesign-$RCS_VER-x86_64-unknown-linux-musl/rcodesign"
 python3 - "$RES/icon.png" "$WORK/MIPS.icns" <<'PY'
 import sys
 from PIL import Image
@@ -84,6 +89,7 @@ for arch in aarch64:AppleSilicon x64:Intel; do
   mkdir -p "$APP/MacOS" "$APP/Resources/game/src/main"
   tar -xzf "$CACHE/$ZULU-macosx_$zarch.tar.gz" -C "$M"
   mv "$M/$ZULU-macosx_$zarch" "$APP/Resources/jre"
+  chmod -R u+w "$APP/Resources/jre"
   cp -r "$RES" "$APP/Resources/game/src/main/resources"
   cp "$JAR" "$APP/Resources/MIPS.jar"
   cp "$WORK/MIPS.icns" "$APP/Resources/MIPS.icns"
@@ -104,8 +110,8 @@ for arch in aarch64:AppleSilicon x64:Intel; do
 </dict>
 </plist>
 PLIST
-  "$ZIG" cc -O2 -target "$( [ "$zarch" = x64 ] && echo x86_64 || echo aarch64 )-macos" -o "$APP/MacOS/MIPS" "$ROOT/packaging/mac/launcher.c"
-  cat > "$APP/MacOS/launch.sh" <<'SH'
+  "$ZIG" cc -O2 -Wl,-headerpad_max_install_names -target "$( [ "$zarch" = x64 ] && echo x86_64 || echo aarch64 )-macos" -o "$APP/MacOS/MIPS" "$ROOT/packaging/mac/launcher.c"
+  cat > "$APP/Resources/launch.sh" <<'SH'
 #!/bin/bash
 # The game reads and writes files under ./src/main/resources, so run it from a
 # writable copy in Application Support (the .app itself may be read-only).
@@ -126,7 +132,8 @@ exec "$CONTENTS/Resources/jre/Contents/Home/bin/java" \
   -Xdock:name="M.I.P.S." -Xdock:icon="$CONTENTS/Resources/MIPS.icns" \
   -cp "$CONTENTS/Resources/MIPS.jar:$DATA/src/main/resources/" com.lordsofmidnight.main.Client
 SH
-  chmod +x "$APP/MacOS/MIPS" "$APP/MacOS/launch.sh"
+  chmod +x "$APP/MacOS/MIPS" "$APP/Resources/launch.sh"
+  "$RCODESIGN" sign "$M/MIPS.app" > "$WORK/rcodesign-$label.log" 2>&1 || { tail -5 "$WORK/rcodesign-$label.log"; exit 1; }
   (cd "$M" && zip -qry -9 "$DIST/MIPS-Mac-$label.zip" MIPS.app)
 done
 

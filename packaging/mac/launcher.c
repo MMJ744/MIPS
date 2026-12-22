@@ -1,4 +1,4 @@
-// Native entry point for MIPS.app: runs the launch script that sits beside it.
+// Native entry point for MIPS.app: runs Contents/Resources/launch.sh.
 // macOS needs CFBundleExecutable to be a native binary (a shell script makes
 // Apple Silicon Macs ask for Rosetta).
 #include <libgen.h>
@@ -13,7 +13,7 @@ int main(int argc, char **argv) {
   char exe[PATH_MAX], real[PATH_MAX], script[PATH_MAX];
   uint32_t size = sizeof(exe);
   if (_NSGetExecutablePath(exe, &size) != 0 || !realpath(exe, real)) return 1;
-  snprintf(script, sizeof(script), "%s/launch.sh", dirname(real));
+  snprintf(script, sizeof(script), "%s/../Resources/launch.sh", dirname(real));
   execl("/bin/bash", "bash", script, (char *)NULL);
   perror("MIPS: could not start launch.sh");
   return 1;
